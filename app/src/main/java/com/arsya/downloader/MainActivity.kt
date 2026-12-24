@@ -105,9 +105,8 @@ class MainActivity : AppCompatActivity() {
         btnDownload.isEnabled = false
         logText.text = "Memproses link..."
 
-        val downloadDir = File(
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "MyDownloader"
+        val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        
         )
         if (!downloadDir.exists()) downloadDir.mkdirs()
 
@@ -141,7 +140,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    logText.text = "SELESAI!\nTersimpan di: Download/MyDownloader"
+                        logText.text = "SELESAI!\nTersimpan di folder: Download"
                     btnDownload.isEnabled = true
                 }
             } catch (e: Exception) {
