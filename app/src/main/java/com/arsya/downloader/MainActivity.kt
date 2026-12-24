@@ -1,8 +1,10 @@
 package com.arsya.downloader
 
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.os.Bundle
 import android.os.Environment
+import android.webkit.MimeTypeMap
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioButton
@@ -16,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -102,6 +105,9 @@ class MainActivity : AppCompatActivity() {
         val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloadDir.exists()) downloadDir.mkdirs()
 
+        val startTime = System.currentTimeMillis()
+        val beforeNames = downloadDir.list()?.toSet().orEmpty()
+
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val request = YoutubeDLRequest(url)
@@ -127,8 +133,15 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
+                val scannedFiles = scanDownloadedFiles(downloadDir, beforeNames, startTime)
+
                 withContext(Dispatchers.Main) {
-                    logText.text = "SELESAI!\nTersimpan di folder: Download"
+                    val info = if (scannedFiles.isNotEmpty()) {
+                        scannedFiles.joinToString("\n") { "• ${it.name}" }
+                    } else {
+                        "Folder: Download"
+                    }
+                    logText.text = "SELESAI!\n$info"
                     btnDownload.isEnabled = true
                 }
             } catch (e: Exception) {
@@ -138,5 +151,32 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun scanDownloadedFiles(
+        downloadDir: File,
+        beforeNames: Set<String>,
+        startTime: Long
+    ): List<File> {
+        val candidates = downloadDir.listFiles()
+            ?.filter { file ->
+                file.isFile &&
+                    !file.name.endsWith(".part", true) &&
+                    !file.name.endsWith(".ytdl", true) &&
+                    !file.name.endsWith(".tmp", true) &&
+                    (file.name !in beforeNames || file.lastModified() >= startTime - 5000)
+            }
+            .orEmpty()
+
+        if (candidates.isEmpty()) return emptyList()
+
+        val paths = candidates.map { it.absolutePath }.toTypedArray()
+        val mimeTypes = candidates.map { file ->
+            val ext = file.extension.lowercase()
+            MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+        }.toTypedArray()
+
+        MediaScannerConnection.scanFile(applicationContext, paths, mimeTypes, null)
+        return candidates
     }
 }
