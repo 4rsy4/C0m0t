@@ -1,9 +1,12 @@
-name: Build C0m0t APK
+name: Build MyDownloader APK
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,8 +29,11 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload APK to Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: MyDownloader-arm64
-          path: app/build/outputs/apk/debug/*.apk
+          tag_name: v1.0
+          name: C0m0t v1.0 (Auto-Update Engine)
+          files: app/build/outputs/apk/debug/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
