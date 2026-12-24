@@ -16,7 +16,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -36,10 +35,7 @@ class MainActivity : AppCompatActivity() {
         btnDownload = findViewById(R.id.btnDownload)
         modeAudio = findViewById(R.id.modeAudio)
 
-        // Tangkap link otomatis jika dikirim lewat tombol "Share" dari aplikasi lain
         handleSharedIntent(intent)
-
-        // Inisialisasi 3 komponen murni + Auto-Update yt-dlp
         initAndAutoUpdateEngine()
 
         btnDownload.setOnClickListener {
@@ -73,7 +69,6 @@ class MainActivity : AppCompatActivity() {
         btnDownload.isEnabled = false
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // 1. Inisialisasi yt-dlp, ffmpeg, aria2c
                 YoutubeDL.getInstance().init(applicationContext)
                 FFmpeg.getInstance().init(applicationContext)
                 Aria2c.getInstance().init(applicationContext)
@@ -83,7 +78,6 @@ class MainActivity : AppCompatActivity() {
                     btnDownload.isEnabled = true
                 }
 
-                // 2. Auto-update yt-dlp di latar belakang (tanpa perlu rebuild APK)
                 val status = YoutubeDL.getInstance().updateYoutubeDL(
                     applicationContext,
                     YoutubeDL.UpdateChannel.STABLE
@@ -106,29 +100,23 @@ class MainActivity : AppCompatActivity() {
         logText.text = "Memproses link..."
 
         val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        
-        )
         if (!downloadDir.exists()) downloadDir.mkdirs()
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val request = YoutubeDLRequest(url)
 
-                // Gunakan aria2c untuk mempercepat unduhan multi-koneksi
                 request.addOption("--downloader", "libaria2c.so")
                 request.addOption("--downloader-args", "aria2c:-x 8 -s 8 -k 1M")
-                // Bypass masalah sertifikat CA Android pada HTTPS
                 request.addOption("--no-check-certificate")
                 request.addOption("--no-mtime")
                 request.addOption("-o", "${downloadDir.absolutePath}/%(title).100s.%(ext)s")
 
                 if (isAudioOnly) {
-                    // Ekstrak audio MP3 kualitas maksimal (VBR 0)
                     request.addOption("-x")
                     request.addOption("--audio-format", "mp3")
                     request.addOption("--audio-quality", "0")
                 } else {
-                    // Unduh video kualitas maksimal (HD/4K) & gabungkan audio via ffmpeg
                     request.addOption("-f", "bv*+ba/b")
                     request.addOption("--merge-output-format", "mp4")
                 }
@@ -140,7 +128,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                        logText.text = "SELESAI!\nTersimpan di folder: Download"
+                    logText.text = "SELESAI!\nTersimpan di folder: Download"
                     btnDownload.isEnabled = true
                 }
             } catch (e: Exception) {
