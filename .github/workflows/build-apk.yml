@@ -29,11 +29,11 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK to Releases
+- name: Upload APK to Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: C0m0t v1.0 (Auto-Update Engine)
+          tag_name: v1.${{ github.run_number }}
+          name: C0m0t v1.${{ github.run_number }}
           files: app/build/outputs/apk/debug/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
