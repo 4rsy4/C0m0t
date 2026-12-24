@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Universal Downloader"
+        android:text="C0m0t"
         android:textColor="#FFFFFF"
         android:textSize="22sp"
         android:textStyle="bold" />
@@ -81,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="Siap menerima link.\nHasil disimpan di folder: Download/MyDownloader"
+            android:text="Siap menerima link.\nHasil disimpan di folder: Download"
             android:textColor="#A3E635"
             android:textSize="12sp" />
     </ScrollView>
